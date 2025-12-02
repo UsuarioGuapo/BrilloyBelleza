@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brillo y belleza Olivia</title>
+
+    <style>
+/* ✨ ESTILOS ORIGINALES ✨ */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff5fb;
+    color: #333;
+}
+
+header {
+    background: #ff93c9;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+nav a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.hero {
+    text-align: center;
+    padding: 90px 20px;
+    background: linear-gradient(#ff93c9b0, #fff5fb);
+}
+
+.contacto {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+form {
+    max-width: 450px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+/* ✨ CUADRO ANIMADO DEL SERVICIO */
+#infoServicio {
+    display: none;
+    background: #ffe3f6;
+    padding: 15px;
+    margin-top: -5px;
+    border-radius: 12px;
+    text-align: left;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Contenedor de horarios */
+#horariosContainer {
+    background: #ffe3f2;
+    padding: 15px;
+    border-radius: 12px;
+    display: none;
+}
+
+button {
+    padding: 12px;
+    border: none;
+    background: #ff6fb0;
+    color: white;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff579d;
+}
+
+.cita-item {
+    background: white;
+    padding: 12px;
+    margin: 10px auto;
+    max-width: 400px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.eliminar-btn {
+    background: #ff3b7c;
+    border: none;
+    padding: 6px 12px;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+footer {
+    background: #ff93c9;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Brillo y belleza Olivia</h2>
+    <nav>
+        <a href="#inicio">Inicio</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#citas">Citas</a>
+        <a href="trabajadores.php">Panel Trabajadores</a>
+    </nav>
+</header>
+
+<section class="hero" id="inicio">
+    <h1>Realza tu Belleza Natural</h1>
+    <p>Tratamientos profesionales para tu bienestar y cuidado personal.</p>
+</section>
+
+<section class="contacto" id="citas">
+    <h2>Agendar Cita</h2>
+
+    <form id="citaForm">
+
+        <input type="text" id="nombre" name="nombre" placeholder="Tu Nombre" required>
+
+        <label for="servicio">Servicio:</label>
+        <select id="servicio" name="servicio" required>
+            <option value="">Selecciona un servicio</option>
+
+            <option 
+                value="Corte de Cabello"
+                data-precio="120"
+                data-descripcion="Renueva tu imagen con un corte profesional adaptado a tu estilo y rostro."
+            >Corte de Cabello - $120</option>
+
+            <option 
+                value="Manicura"
+                data-precio="90"
+                data-descripcion="Uñas limpias y cuidadas con un acabado duradero y profesional."
+            >Manicura - $90</option>
+        </select>
+
+        <!-- PRECIO OCULTO -->
+        <input type="hidden" id="precio" name="precio">
+
+        <!-- INFO DEL SERVICIO -->
+        <div id="infoServicio">
+            <h4 id="tituloServicio"></h4>
+            <p id="descripcionServicio"></p>
+            <strong id="precioServicio"></strong>
+        </div>
+
+        <label for="fecha">Selecciona la Fecha:</label>
+        <input type="date" id="fecha" name="fecha" required>
+
+        <div id="horariosContainer">
+            <p>Horarios Disponibles:</p>
+            <select id="hora" name="hora" required></select>
+        </div>
+
+        <input type="email" id="email" name="email" placeholder="Correo (opcional)">
+
+        <button type="submit">Reservar Cita</button>
+    </form>
+
+    <p id="mensaje"></p>
+
+    <h3>Citas Agendadas</h3>
+    <div id="listaCitas"></div>
+</section>
+
+<footer>
+    © 2025 Brillo y belleza Olivia | Todos los derechos reservados
+</footer>
+
+<!-- ===============================
+     JAVASCRIPT FINAL FUNCIONAL
+================================= -->
+<script>
+
+/* ------------------ INFO DEL SERVICIO ------------------ */
+const servicioSelect = document.getElementById("servicio");
+const infoServicio = document.getElementById("infoServicio");
+const tituloServicio = document.getElementById("tituloServicio");
+const descripcionServicio = document.getElementById("descripcionServicio");
+const precioServicio = document.getElementById("precioServicio");
+const precioInput = document.getElementById("precio");
+
+servicioSelect.addEventListener("change", () => {
+    const op = servicioSelect.selectedOptions[0];
+
+    if (!op.value) {
+        infoServicio.style.opacity = "0";
+        setTimeout(() => infoServicio.style.display = "none", 300);
+        return;
+    }
+
+    tituloServicio.textContent = op.value;
+    descripcionServicio.textContent = op.dataset.descripcion;
+    precioServicio.textContent = `Precio: $${op.dataset.precio}`;
+    precioInput.value = op.dataset.precio;
+
+    infoServicio.style.display = "block";
+    setTimeout(() => infoServicio.style.opacity = "1", 10);
+});
+
+/* ------------------ VALIDACIÓN DE FECHA ------------------ */
+const fechaInput = document.getElementById("fecha");
+
+let hoy = new Date();
+let y = hoy.getFullYear();
+let m = String(hoy.getMonth() + 1).padStart(2, '0');
+let d = String(hoy.getDate()).padStart(2, '0');
+let fechaMin = `${y}-${m}-${d}`;
+
+fechaInput.min = fechaMin;
+
+/* ------------------ HORARIOS DISPONIBLES ------------------ */
+const horaSelect = document.getElementById("hora");
+const horariosContainer = document.getElementById("horariosContainer");
+
+const horariosBase = [
+    "09:00","10:00","11:00","12:00",
+    "13:00","15:00","16:00","17:00","18:00"
+];
+
+fechaInput.addEventListener("change", () => {
+
+    const fecha = fechaInput.value;
+    horaSelect.innerHTML = "";
+    horariosContainer.style.display = "block";
+
+    fetch("horas_ocupadas.php?fecha=" + fecha)
+        .then(r => r.json())
+        .then(ocupadas => {
+
+            let disponibles = 0;
+
+            horariosBase.forEach(h => {
+                if (!ocupadas.includes(h)) {
+                    let opt = document.createElement("option");
+                    opt.value = h;
+                    opt.textContent = h;
+                    horaSelect.appendChild(opt);
+                    disponibles++;
+                }
+            });
+
+            if (disponibles === 0) {
+                horaSelect.innerHTML = `<option>No hay horarios disponibles</option>`;
+            }
+        });
+});
+
+/* ------------------ VALIDACIÓN DE HORA ------------------ */
+horaSelect.addEventListener("change", () => {
+    let hora = horaSelect.value;
+    if (hora < "09:00" || hora > "18:00") {
+        alert("La hora debe ser entre 09:00 y 18:00");
+        horaSelect.value = "";
+    }
+});
+
+/* ------------------ CARGAR CITAS ------------------ */
+function cargarCitas() {
+    fetch("obtener_citas.php")
+        .then(r => r.json())
+        .then(citas => {
+            listaCitas.innerHTML = "";
+            citas.forEach(c => {
+                listaCitas.innerHTML += `
+                    <div class="cita-item">
+                        <span>
+                            <b>${c.nombre}</b><br>
+                            ${c.fecha} - ${c.hora}<br>
+                            ${c.servicio} ($${c.precio})
+                        </span>
+                        <button class="eliminar-btn" onclick="eliminarCita(${c.id})">X</button>
+                    </div>
+                `;
+            });
+        });
+}
+cargarCitas();
+
+/* ------------------ ELIMINAR CITA ------------------ */
+function eliminarCita(id) {
+    let datos = new FormData();
+    datos.append("id", id);
+
+    fetch("delete_cita.php", {
+        method: "POST",
+        body: datos
+    }).then(() => cargarCitas());
+}
+
+/* ------------------ GUARDAR CITA ------------------ */
+const form = document.getElementById("citaForm");
+const mensaje = document.getElementById("mensaje");
+
+form.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const datos = new FormData(form);
+
+    fetch("guardar_cita.php", {
+        method: "POST",
+        body: datos
+    })
+    .then(r => r.text())
+    .then(res => {
+
+        if (res === "error_horario_ocupado") {
+            mensaje.textContent = "Esa hora ya está ocupada.";
+            mensaje.style.color = "red";
+            return;
+        }
+
+        if (res === "error_fecha") {
+            mensaje.textContent = "La fecha no es válida.";
+            mensaje.style.color = "red";
+            return;
+        }
+
+        if (res === "ok") {
+            mensaje.textContent = "Cita agendada correctamente.";
+            mensaje.style.color = "green";
+            form.reset();
+            infoServicio.style.display = "none";
+            horariosContainer.style.display = "none";
+            cargarCitas();
+        } else {
+            mensaje.textContent = "Error al guardar la cita.";
+            mensaje.style.color = "red";
+        }
+    });
+});
+</script>
+
+</body>
+</html>
